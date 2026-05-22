@@ -1,0 +1,74 @@
+services:
+
+  app:
+    build: .
+
+    container_name: payroll_app
+
+    working_dir: /var/www
+
+    volumes:
+      - .:/var/www
+
+    ports:
+      - "8000:8000"
+
+    command: php artisan serve --host=0.0.0.0 --port=8000
+
+  queue:
+    build: .
+
+    container_name: payroll_queue
+
+    working_dir: /var/www
+
+    volumes:
+      - .:/var/www
+
+    command: php artisan queue:work
+
+  mysql:
+    image: mysql:8
+
+    container_name: payroll_mysql
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: payroll
+
+    ports:
+      - "3307:3306"
+
+    volumes:
+      - ./mysql_data:/var/lib/mysql
+
+  node:
+    image: node:20
+
+    container_name: payroll_node
+
+    working_dir: /var/www
+
+    volumes:
+      - .:/var/www
+
+    command: tail -f /dev/null
+
+  mailhog:
+    image: mailhog/mailhog
+
+    container_name: payroll_mailhog
+
+    ports:
+      - "8025:8025"
+
+  phpmyadmin:
+    image: phpmyadmin
+
+    container_name: payroll_phpmyadmin
+
+    environment:
+      PMA_HOST: mysql
+
+    ports:
+      - "8080:80"
